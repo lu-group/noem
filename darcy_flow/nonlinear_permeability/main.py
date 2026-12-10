@@ -74,16 +74,12 @@ def get_K():
 
 def get_k_list(fem_ele_loc, randon_field_K, don_ele_loc):
     k_list = []
-    don_ele_loc[:, 0] = don_ele_loc[:, 0] + 0.5
-    don_ele_loc[:, 1] = don_ele_loc[:, 1] + 0.5
-    for i in range(len(fem_ele_loc)):
-        tele_loc = fem_ele_loc[i]
-        # Check whether tele_loc is in the don_ele_loc
-        if np.any(np.all(don_ele_loc == tele_loc, axis=1)):
-            idx = np.where(np.all(don_ele_loc == tele_loc, axis=1))[0][0]
-            k_list.append(randon_field_K[idx])
-        else:
-            k_list.append(1)
+    central_centers = don_ele_loc + 0.5
+    for center in fem_ele_loc:
+        # Local and global meshes compute the same center by different arithmetic.
+        matches = np.all(np.isclose(central_centers, center, rtol=0, atol=1e-12), axis=1)
+        indices = np.flatnonzero(matches)
+        k_list.append(randon_field_K[indices[0]] if indices.size else 1)
     return k_list
 
 def run(net_name="deeponet_nonlinear_darcy.pth",

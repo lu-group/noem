@@ -85,7 +85,8 @@ def one_energy(T_BC):
     T_x = torch.autograd.grad(T, gauss_points_x_input_filtered, grad_outputs=torch.ones_like(T), create_graph=True)[0]
     T_y = torch.autograd.grad(T, gauss_points_y_input_filtered, grad_outputs=torch.ones_like(T), create_graph=True)[0]
     f = get_f(gauss_points_input)
-    k = (1 / (abs(T) + 0.1)).view(-1, 1)
+    # Freeze permeability for the current Picard step.
+    k = (1 / (abs(T) + 0.1)).view(-1, 1).detach()
     energy_density = 0.5 * (T_x ** 2 + T_y ** 2) * k #- f * T
     area = x_len * y_len - np.pi * r ** 2
     energy = torch.sum(energy_density * gauss_weights_2D) * area
