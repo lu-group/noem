@@ -63,6 +63,11 @@ def get_elek(coords, k, T=[]):
             detJ = np.linalg.det(J)
             invJ = np.linalg.inv(J)  # Compute the inverse of the Jacobian matrix
 
+            k_gp = k
+            if k == 0:
+                T_int = sum(T[l] * N(l, xi, eta) for l in range(4))
+                k_gp = 1 / (abs(T_int) + 0.1)
+
             for i in range(4):
                 for j in range(4):
                     # Calculate global derivatives
@@ -74,15 +79,8 @@ def get_elek(coords, k, T=[]):
                     dNi_dy = invJ[1, 0] * dNi_xi + invJ[1, 1] * dNi_eta
                     dNj_dx = invJ[0, 0] * dNj_xi + invJ[0, 1] * dNj_eta
                     dNj_dy = invJ[1, 0] * dNj_xi + invJ[1, 1] * dNj_eta
-                    if k == 0:
-                        Ni = N(i, xi, eta)
-                        # Compute the temperature at the integration point according to the temperature at each node in T and shape function
-                        T_int = 0
-                        for l in range(4):
-                            T_int += T[l] * N(l, xi, eta)
-                        k = 1 / (abs(T_int) + 0.1)
                     # Compute stiffness matrix contributions
-                    K[i, j] += k * (dNi_dx * dNj_dx + dNi_dy * dNj_dy) * detJ * gauss_weights[a] * gauss_weights[b]
+                    K[i, j] += k_gp * (dNi_dx * dNj_dx + dNi_dy * dNj_dy) * detJ * gauss_weights[a] * gauss_weights[b]
 
     return K
 
